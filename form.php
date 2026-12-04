@@ -1,16 +1,36 @@
+<?php
+include 'koneksi.php';
 
+// Menghitung tingkat urgensi laporan
+$rendah = mysqli_fetch_assoc(mysqli_query($conn,
+    "SELECT COUNT(*) AS jml FROM laporan WHERE LOWER(urgensi) = 'rendah'"
+))['jml'];
+
+$sedang = mysqli_fetch_assoc(mysqli_query($conn,
+    "SELECT COUNT(*) AS jml FROM laporan WHERE LOWER(urgensi) = 'sedang'"
+))['jml'];
+
+$tinggi = mysqli_fetch_assoc(mysqli_query($conn,
+    "SELECT COUNT(*) AS jml FROM laporan WHERE LOWER(urgensi) = 'tinggi'"
+))['jml'];
+
+// Mengambil 5 laporan terbaru
+$terbaru = mysqli_query($conn,
+    "SELECT * FROM laporan ORDER BY id DESC LIMIT 5"
+);
+?>
 <!DOCTYPE html>
 <html lang="id">
 <head>
     <meta charset="UTF-8">
-    <title>Buat Laporan - LaporKampus</title>
+    <title>LaporKampus</title>
 
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
     <!-- NAVBAR -->
-   
+
 <div class="navbar">
 
     <!-- LOGO -->
@@ -89,123 +109,106 @@
 
 
 
-    <!-- JUDUL HALAMAN -->
-    <div class="judul-halaman">
-        <h1>Formulir Laporan Kerusakan</h1>
+    <div class="banner">
+
+        <h1>Laporkan Kerusakan Fasilitas Kampus</h1>
 
         <p>
-            Silakan isi informasi kerusakan fasilitas
-            kampus dengan lengkap.
+            Bantu menjaga fasilitas kampus tetap nyaman
+            dengan melaporkan kerusakan yang kamu temukan.
         </p>
+
+        <a href="form.php" class="tombol">Buat Laporan</a>
+
+        <a href="data.php" class="tombol-kedua">Lihat Laporan</a>
+
     </div>
 
 
-    <!-- FORM LAPORAN -->
-    <div class="form-container">
+    <!-- TINGKAT URGENSI LAPORAN -->
+<div class="statistik">
 
-        <form action="proses_tambah.php" method="POST" enctype="multipart/form-data">
+    <h2>Tingkat Urgensi Laporan</h2>
 
-            <div class="form-group">
-                <label>Nama Pelapor</label>
-                <input type="text" name="nama_pelapor"
-                    placeholder="Masukkan nama lengkap" required>
-            </div>
+    <div class="statistik-container">
 
-            <div class="form-group">
-                <label>NIM</label>
-                <input type="text" name="nim"
-                    placeholder="Masukkan NIM" required>
-            </div>
-            
-            <div class="form-group">
-                <label>Status Mahasiswa</label>
+        <!-- URGENSI RENDAH -->
+        <div class="statistik-card urgensi-rendah">
+            <h3><?= $rendah; ?></h3>
+            <p>Rendah</p>
+        </div>
 
-                <div class="pilihan">
-                    <input type="checkbox" name="mahasiswa_aktif"
-                        value="Ya">
-                    <span>Saya merupakan mahasiswa aktif</span>
-                </div>
-            </div>
+        <!-- URGENSI SEDANG -->
+        <div class="statistik-card urgensi-sedang">
+            <h3><?= $sedang; ?></h3>
+            <p>Sedang</p>
+        </div>
 
-            <div class="form-group">
-                <label>Lokasi Kerusakan</label>
-                <input type="text" name="lokasi"
-                    placeholder="Contoh: Gedung, lantai, atau ruang" required>
-            </div>
+        <!-- URGENSI TINGGI -->
+        <div class="statistik-card urgensi-tinggi">
+            <h3><?= $tinggi; ?></h3>
+            <p>Tinggi</p>
+        </div>
 
-            <div class="form-group">
-                <label>Nama Fasilitas</label>
-                <input type="text" name="nama_fasilitas"
-                    placeholder="Masukkan nama fasilitas" required>
-            </div>
+    </div>
 
-            <div class="form-group">
-                <label>Kategori Fasilitas</label>
+</div>
 
-                <select name="kategori" required>
-                    <option value="">Pilih kategori</option>
-                    <option value="Elektronik">Elektronik</option>
-                    <option value="Komputer dan Jaringan">Komputer dan Jaringan</option>
-                    <option value="Perabot">Perabot</option>
-                    <option value="Sanitasi">Sanitasi</option>
-                    <option value="Kelistrikan">Kelistrikan</option>
-                    <option value="Bangunan">Bangunan</option>
-                </select>
-            </div>
 
-            <div class="form-group">
-                <label>Tingkat Urgensi</label>
+    <!-- LAPORAN TERBARU -->
+    <div class="laporan-terbaru">
 
-                <div class="pilihan">
-                    <input type="radio" name="urgensi"
-                        value="Rendah" required>
-                    <span>Rendah</span>
+        <h2>Laporan Terbaru</h2>
 
-                    <input type="radio" name="urgensi"
-                        value="Sedang">
-                    <span>Sedang</span>
+        <table>
 
-                    <input type="radio" name="urgensi"
-                        value="Tinggi">
-                    <span>Tinggi</span>
-                </div>
-            </div>
+            <tr>
+                <th>No</th>
+                <th>Fasilitas</th>
+                <th>Lokasi</th>
+                <th>Tanggal</th>
+                <th>Status</th>
+            </tr>
 
-            <div class="form-group">
-                <label>Tanggal Kejadian</label>
-                <input type="date" name="tanggal" required>
-            </div>
+            <?php if (mysqli_num_rows($terbaru) > 0) : ?>
 
-            <div class="form-group">
-                <label>Deskripsi Kerusakan</label>
-                <textarea name="deskripsi" rows="5"
-                    placeholder="Jelaskan kerusakan yang ditemukan..."
-                    required></textarea>
-            </div>
+                <?php $no = 1; while ($row = mysqli_fetch_assoc($terbaru)) : ?>
 
-            <div class="form-group">
-                <label>Foto Kerusakan (Opsional)</label>
-                <input type="file" name="foto">
-            </div>
+                    <tr>
+                        <td><?= $no++; ?></td>
+                        <td><?= htmlspecialchars($row['nama_fasilitas']); ?></td>
+                        <td><?= htmlspecialchars($row['lokasi']); ?></td>
+                        <td><?= htmlspecialchars($row['tanggal']); ?></td>
+                        <td><?= htmlspecialchars($row['status']); ?></td>
+                    </tr>
 
-            <div class="form-button">
-                <button type="submit" class="btn-submit">
-                    Kirim Laporan
-                </button>
-            </div>
+                <?php endwhile; ?>
 
-        </form>
+            <?php else : ?>
+
+                <tr>
+                    <td colspan="5">Belum ada laporan.</td>
+                </tr>
+
+            <?php endif; ?>
+
+        </table>
+
+        <a href="data.php" class="lihat-semua">
+            Lihat Semua Laporan
+        </a>
 
     </div>
 
 
     <!-- FOOTER -->
     <div class="footer">
+
         <p>
             &copy; 2026 LaporKampus - Universitas Negeri Gorontalo
         </p>
-    </div>
 
+    </div>
 
 </body>
 </html>
