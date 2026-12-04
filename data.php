@@ -166,28 +166,16 @@ $result = mysqli_query($conn, $query);
             <table class="tabel-riwayat">
 
                 <thead>
-
                     <tr>
-
                         <th>No</th>
-
                         <th>Nomor Laporan</th>
-
-                        <th>Judul Laporan</th>
-
+                        <th>Nama Fasilitas</th>
                         <th>Tanggal</th>
-
                         <th>Lokasi</th>
-
+                        <th>Tingkat Urgensi</th>
                         <th>Status</th>
-
-                        <th>Aksi</th>
-
-                    </tr>
-
+                     </tr>
                 </thead>
-
-                <tbody>
 
                     <!-- DATA LAPORAN DARI DATABASE AKAN DITAMPILKAN DI SINI -->
 
@@ -196,24 +184,33 @@ $result = mysqli_query($conn, $query);
                         <?php $no = 1; while ($row = mysqli_fetch_assoc($result)) : ?>
 
                             <tr>
+                                    <td><?= $no++; ?></td>
 
-                                <td><?= $no++; ?></td>
+                                    <td><?= htmlspecialchars($row['nomor_laporan']); ?></td>
 
-                                <td><?= htmlspecialchars($row['nomor_laporan']); ?></td>
+                                    <td><?= htmlspecialchars($row['nama_fasilitas']); ?></td>
 
-                                <td><?= htmlspecialchars($row['nama_fasilitas']); ?></td>
+                                    <td><?= htmlspecialchars($row['tanggal']); ?></td>
 
-                                <td><?= htmlspecialchars($row['tanggal']); ?></td>
+                                    <td><?= htmlspecialchars($row['lokasi']); ?></td>
 
-                                <td><?= htmlspecialchars($row['lokasi']); ?></td>
+                                    <td>
+                                        <?php
+                                        $urgensi = strtolower($row['urgensi']);
 
-                                <td><?= htmlspecialchars($row['status']); ?></td>
+                                        if ($urgensi == 'rendah') {
+                                            echo '<span class="badge-rendah">Rendah</span>';
+                                        } elseif ($urgensi == 'sedang') {
+                                            echo '<span class="badge-sedang">Sedang</span>';
+                                        } elseif ($urgensi == 'tinggi') {
+                                            echo '<span class="badge-tinggi">Tinggi</span>';
+                                        } else {
+                                            echo '-';
+                                        }
+                                        ?>
+                                    </td>
 
-                                <td>
-                                    <a href="detail.php?id=<?= $row['id']; ?>">Detail</a> |
-                                    <a href="hapus.php?id=<?= $row['id']; ?>" onclick="return confirm('Yakin hapus laporan ini?')">Hapus</a>
-                                </td>
-
+                                    <td><?= htmlspecialchars($row['status']); ?></td>
                             </tr>
 
                         <?php endwhile; ?>
